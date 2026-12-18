@@ -1,0 +1,4 @@
+interface:
+  display_name: "二次元人物建模"
+  short_description: "用 Blender 按原画制作可动的三维角色，精修五官、手脚、衣发与三渲二效果"
+  default_prompt: "使用 $anime-character-3d，按项目原画在 Blender 中制作二次元人物模型，完成骨骼绑定，检查侧脸、手脚接触和衣发跟随，交付可复用的角色集合。"
