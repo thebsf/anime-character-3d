@@ -1,6 +1,6 @@
 # 在 Blender 中复核和发布
 
-三个工具都不需要下载插件。`loft.py` 是可导入的纯 Python 函数，另外两个脚本在 Blender 后台进程内运行，不写回原工程。这里给出已在 Windows 和 Blender 5.3.1 使用的 PowerShell 调用。换机器先定位 Blender 和技能根目录，换角色替换示例参数。路径有空格或中文时直接传参数，检查 `$LASTEXITCODE`，发生错误不要沿用旧输出。
+六个工具仅需 Blender 和 Python 标准库。本页介绍 `loft.py`、`proof_views.py` 和 `audit.py`。另见[关键点](landmarks.md)、[资源](budget.md)与[渲染队列](queue.md)。这里给出已在 Windows 和 Blender 5.3.1 使用的 PowerShell 调用。换机器先定位 Blender 和技能根目录，换角色替换示例参数。路径有空格或中文时直接传参数，检查 `$LASTEXITCODE`，发生错误不要沿用旧输出。
 
 ## 工作目录和参数
 
@@ -77,3 +77,15 @@ if ($LASTEXITCODE) { throw '需复核发布报告或 Blender 日志' }
 保留动作版。另存中性副本或先保存中性集合再添加示范动作。在副本中解除旧 Action 和 NLA，检查对象、形态键和节点树，勿一键清空动画数据误删驱动。清除旧缓存的激活状态并核对静置衣发。排除镜头相机、布景、临时挡片、测试道具，保留隐藏控制笼和必需依赖。按项目约定标记角色资产和版本。
 
 空场景追加指定集合并核查报告。再在实际接收模板里切换眨眼和一个口型、拖腕、压膝、复位，重开测试副本，渲染侧脸和全身。确认接收工程的单位、色彩管理和帧率。复用动作按秒重定时，帧号相对起始帧缩放，重新计算二次运动。交付工程路径、控制说明、前后对照和已知边界。
+
+## 局部复核与多帧锁定
+
+```powershell
+& $bl @bg $work --python-exit-code 1 -P "$tools\proof_views.py" -- --focus Face --frames 1 8 16 --angles 0 45 90 --size 800 --region .2 .1 .8 .9 --look gray --out "$out\gray"
+& $bl @bg $work --python-exit-code 1 -P "$tools\proof_views.py" -- --match "$out\gray\views.json" --frames 1 8 16 --out "$out\color"
+```
+
+- 用准确网格名替换 Face。第一帧确定世界中心和正交倍率。整个动作共用一个框，人物走出画面可放大 `--margin` 或换取景对象。每次指定帧号，`--frame` 与 `--frames` 互斥。动力学需要先可靠烘焙。
+- `--look scene` 默认使用场景引擎，`gray` 与 `material` 使用工作台灰色或材质显示色，后两种省略 `--samples`。必要时用可重复的 `--skip-mod "对象名" "修改器名"` 临时关闭指定描边壳，另出一组正常结果验证。工作台会受显示设置、透明片和反向壳影响。
+- `--region` 为左下原点的 x0 y0 x1 y1，相对整幅画面取值 0 到 1。例中 800 方图裁成约 480 × 640，实际尺寸见各视图的 pixels。局部检查后看全幅。
+- `--match` 读取世界中心、距离和倍率，同时默认沿用角度、尺寸和裁切。显式传入后三项时覆盖相应值。帧、外观和跳过的修改器需要另行指定。检查机位记录再叠图。
